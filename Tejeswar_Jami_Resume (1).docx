@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tejeswar Jami | Salesforce Admin & Apex Developer</title>
+    <style>
+      :root {
+        --sf-blue: #00A1E0;
+        --sf-blue2: #1B96FF;
+        --sf-teal: #06A59A;
+        --sf-navy: #032D60;
+        --sf-navy-deep: #020D1F;
+        --sf-orange: #FF7A00;
+        --sf-yellow: #F7C000;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: radial-gradient(ellipse 120% 80% at 20% 0%, #dceeff 0%, #f0f8ff 45%, #ffffff 100%);
+        color: #0a1628;
+        min-height: 100vh;
+      }
+      #root {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        border-radius: 0.5rem;
+        border: none;
+      }
+
+      .divider {
+        height: 1px;
+        width: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 161, 224, 0.4), transparent);
+        margin: 28px 0;
+      }
+      .gradient-text {
+        background: linear-gradient(90deg, #0070b8, #00A1E0, #06A59A);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .gradient-name {
+        background: linear-gradient(90deg, #032D60, #005f99, #00A1E0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      /* Background depth layer */
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .bg-dot-grid {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, rgba(0,161,224,0.18) 1px, transparent 1px);
+        background-size: 40px 40px;
+        mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 80%);
+        opacity: 0.55;
+      }
+      /* Light is default — no override needed for dot grid */
+      html[data-theme="bw"] .bg-dot-grid { background-image: radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px); opacity: 0.3; }
+
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(72px);
+        pointer-events: none;
+        will-change: transform;
+      }
+      .orb-a {
+        width: 520px; height: 520px;
+        top: -80px; left: -120px;
+        background: radial-gradient(circle, rgba(0,161,224,0.28) 0%, transparent 70%);
+        animation: orbFloat 14s ease-in-out infinite;
+      }
+      .orb-b {
+        width: 480px; height: 480px;
+        top: 10%; right: -100px;
+        background: radial-gradient(circle, rgba(27,150,255,0.22) 0%, transparent 70%);
+        animation: orbFloat 18s ease-in-out infinite reverse;
+      }
+      .orb-c {
+        width: 400px; height: 400px;
+        bottom: 20%; left: 30%;
+        background: radial-gradient(circle, rgba(6,165,154,0.18) 0%, transparent 70%);
+        animation: orbFloat 22s ease-in-out infinite 4s;
+      }
+      html[data-theme="bw"] .orb-a,
+      html[data-theme="bw"] .orb-b,
+      html[data-theme="bw"] .orb-c { display: none; }
+
+      @keyframes orbFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33%       { transform: translate(30px, -25px) scale(1.04); }
+        66%       { transform: translate(-20px, 20px) scale(0.97); }
+      }
+
+      @keyframes floaty {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .float-animation {
+        animation: floaty 5s ease-in-out infinite;
+      }
+
+      /* Hero name glow halo */
+      .hero-name-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .hero-name-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -18px -40px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(0,161,224,0.18) 0%, transparent 72%);
+        pointer-events: none;
+        filter: blur(8px);
+        z-index: -1;
+      }
+      @keyframes pulse-ring {
+        0%, 100% { opacity: 0.4; transform: scale(1); }
+        50%       { opacity: 0.7; transform: scale(1.04); }
+      }
+      .hero-name-wrap::after {
+        content: "";
+        position: absolute;
+        inset: -28px -55px;
+        border-radius: 50%;
+        border: 1px solid rgba(0,161,224,0.2);
+        pointer-events: none;
+        animation: pulse-ring 4s ease-in-out infinite;
+        z-index: -1;
+      }
+      /* B&W theme keeps the glow ring but restyled — see overrides below */
+      .glass-button {
+        background: rgba(0, 120, 200, 0.07);
+        border: 1px solid rgba(0, 161, 224, 0.4);
+        backdrop-filter: blur(10px);
+        color: #0a4a7a;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .glass-button:hover {
+        border-color: #00A1E0;
+        background: rgba(0, 161, 224, 0.12);
+        color: #032D60;
+      }
+      .primary-button {
+        background: linear-gradient(135deg, #00A1E0, #1B96FF);
+        border: 1px solid rgba(0, 161, 224, 0.7);
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+        box-shadow: 0 4px 20px rgba(0, 161, 224, 0.3);
+      }
+      .primary-button:hover {
+        box-shadow: 0 6px 30px rgba(0, 161, 224, 0.5);
+        transform: translateY(-2px);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(0, 161, 224, 0.18);
+        box-shadow: 0 8px 40px rgba(0, 100, 180, 0.08);
+        backdrop-filter: blur(18px);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .glass-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 161, 224, 0.45);
+        box-shadow: 0 14px 50px rgba(0, 161, 224, 0.12);
+      }
+      .project-image {
+        background:
+          radial-gradient(circle at 20% 20%, rgba(0, 161, 224, 0.2), transparent 60%),
+          radial-gradient(circle at 80% 30%, rgba(27, 150, 255, 0.15), transparent 60%),
+          rgba(220, 238, 255, 0.8);
+      }
+      .skill-badge {
+        background: rgba(0, 161, 224, 0.08);
+        border: 1px solid rgba(0, 161, 224, 0.3);
+        color: #005a8a;
+      }
+      .cert-card {
+        background: linear-gradient(135deg, rgba(255, 122, 0, 0.07), rgba(255, 255, 255, 0.8));
+        border: 1px solid rgba(255, 122, 0, 0.28);
+        box-shadow: 0 8px 40px rgba(255, 122, 0, 0.06);
+        backdrop-filter: blur(18px);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .cert-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 122, 0, 0.55);
+      }
+
+      /* Light is the default — no data-theme="light" overrides needed */
+      canvas { opacity: 0.18; }
+
+      /* ── B&W theme with blue accent dings ── */
+      html[data-theme="bw"] body { background: #080808; color: #f0f0f0; }
+      html[data-theme="bw"] .gradient-text {
+        background: linear-gradient(90deg, #5bc4ff, #00A1E0, #aaa);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      html[data-theme="bw"] .gradient-name {
+        background: linear-gradient(90deg, #ffffff, #b3d8f0, #5bc4ff);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      html[data-theme="bw"] .divider { background: linear-gradient(90deg, transparent, rgba(0,161,224,0.35), transparent); }
+      html[data-theme="bw"] .nav { background: rgba(8,8,8,0.9); border-bottom: 1px solid rgba(0,161,224,0.2); }
+      html[data-theme="bw"] .nav-link { color: #888; }
+      html[data-theme="bw"] .nav-link:hover { color: #fff; border-color: rgba(0,161,224,0.5); background: rgba(0,161,224,0.08); }
+      html[data-theme="bw"] .brand-mark { background: rgba(0,161,224,0.12); border-color: rgba(0,161,224,0.35); }
+      html[data-theme="bw"] .glass-card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+      html[data-theme="bw"] .glass-card:hover { border-color: rgba(0,161,224,0.4); box-shadow: 0 24px 70px rgba(0,161,224,0.08); }
+      html[data-theme="bw"] .cert-card { background: rgba(255,255,255,0.03); border-color: rgba(0,161,224,0.2); }
+      html[data-theme="bw"] .cert-card:hover { border-color: rgba(0,161,224,0.5); }
+      html[data-theme="bw"] .glass-button { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.18); color: #ccc; }
+      html[data-theme="bw"] .glass-button:hover { background: rgba(0,161,224,0.08); border-color: rgba(0,161,224,0.45); color: #fff; }
+      html[data-theme="bw"] .primary-button { background: linear-gradient(135deg, #00A1E0, #1B96FF); color: #fff; box-shadow: 0 0 24px rgba(0,161,224,0.3); }
+      html[data-theme="bw"] .primary-button:hover { box-shadow: 0 0 40px rgba(0,161,224,0.5); }
+      html[data-theme="bw"] .icon-pill { background: rgba(0,161,224,0.1); border-color: rgba(0,161,224,0.3); color: #5bc4ff; }
+      html[data-theme="bw"] .icon-pill-orange { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); color: #bbb; }
+      html[data-theme="bw"] .tech-badge { background: rgba(0,161,224,0.08); border-color: rgba(0,161,224,0.28); color: #5bc4ff; }
+      html[data-theme="bw"] .skill-badge { background: rgba(0,161,224,0.06); border-color: rgba(0,161,224,0.22); color: #4ab5d8; }
+      html[data-theme="bw"] .section-subtitle, html[data-theme="bw"] .card-desc { color: #777; }
+      html[data-theme="bw"] .project-image { background: radial-gradient(circle at 30% 30%, rgba(0,161,224,0.12), transparent 60%), rgba(18,18,18,0.9); }
+      html[data-theme="bw"] .footer { border-top-color: rgba(0,161,224,0.18); color: #555; }
+      html[data-theme="bw"] .bg-dot-grid { background-image: radial-gradient(circle, rgba(0,161,224,0.15) 1px, transparent 1px); opacity: 0.4; }
+      html[data-theme="bw"] canvas { filter: grayscale(0.6) brightness(0.55); }
+      html[data-theme="bw"] .hero-name-wrap::before { background: radial-gradient(ellipse at center, rgba(0,161,224,0.15) 0%, transparent 72%); display: block; }
+      html[data-theme="bw"] .hero-name-wrap::after { border-color: rgba(0,161,224,0.25); display: block; }
+      html[data-theme="bw"] a[href^="mailto"], html[data-theme="bw"] a[href^="tel"] { color: #ccc !important; }
+      html[data-theme="bw"] .section-title { color: #f0f0f0; }
+      html[data-theme="bw"] .card-title { color: #e0e0e0; }
+      html[data-theme="bw"] h1, html[data-theme="bw"] h2, html[data-theme="bw"] h3 { color: #f0f0f0; }
+      /* Override all inline dark-blue text in B&W mode */
+      html[data-theme="bw"] ul li,
+      html[data-theme="bw"] ul { color: #aaaaaa !important; }
+      html[data-theme="bw"] .section-subtitle { color: #666 !important; }
+      html[data-theme="bw"] .card-desc { color: #777 !important; }
+      /* Fix experience inline-colored text in B&W */
+      html[data-theme="bw"] .experience-section .glass-card ul,
+      html[data-theme="bw"] .experience-section .glass-card li { color: #aaaaaa !important; }
+      html[data-theme="bw"] .experience-section .glass-card div[style] { color: #cccccc !important; }
+
+      /* Layout helpers */
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.82);
+        border-bottom: 1px solid rgba(0, 161, 224, 0.2);
+        backdrop-filter: blur(14px);
+      }
+      .nav-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        gap: 0.8rem;
+        white-space: nowrap;
+      }
+      .nav-links {
+        display: flex;
+        gap: 0.25rem;
+        flex-wrap: nowrap;
+        align-items: center;
+        flex: 1;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .nav-link {
+        font-size: 0.88rem;
+        color: #2a5a8a;
+        padding: 0.42rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        transition: color 0.18s, border-color 0.18s, background 0.18s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: #032D60;
+        border-color: rgba(0, 161, 224, 0.45);
+        background: rgba(0, 161, 224, 0.08);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 650;
+      }
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(0, 161, 224, 0.45);
+        background: linear-gradient(135deg, rgba(0, 161, 224, 0.15), rgba(220, 238, 255, 0.9));
+      }
+
+      .section {
+        padding: 4.2rem 0;
+      }
+      .section-title {
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+      }
+      .section-subtitle {
+        margin: 0.65rem 0 0;
+        color: #2a5a8a;
+        line-height: 1.7;
+      }
+      .grid {
+        display: grid;
+        gap: 1.2rem;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 980px) {
+        .grid-3,
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+
+      .card {
+        border-radius: 1.25rem;
+        padding: 1.25rem;
+      }
+      .card-title {
+        margin: 0.8rem 0 0.35rem;
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+      .card-desc {
+        margin: 0;
+        color: #2a5a8a;
+        line-height: 1.65;
+        font-size: 0.92rem;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        opacity: 0.95;
+      }
+      .icon-pill {
+        width: 44px;
+        height: 44px;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(0, 161, 224, 0.35);
+        background: linear-gradient(135deg, rgba(0, 161, 224, 0.12), rgba(220, 238, 255, 0.8));
+        color: #0078b8;
+      }
+      .icon-pill-orange {
+        width: 44px;
+        height: 44px;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 122, 0, 0.45);
+        background: linear-gradient(135deg, rgba(255, 122, 0, 0.12), rgba(255, 240, 220, 0.8));
+        color: #cc5500;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        justify-content: center;
+        margin-top: 1rem;
+      }
+      .tech-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 161, 224, 0.35);
+        background: rgba(0, 161, 224, 0.08);
+        color: #005a8a;
+        font-size: 0.85rem;
+      }
+
+      .footer {
+        padding: 2.5rem 0 3.5rem;
+        border-top: 1px solid rgba(0, 161, 224, 0.2);
+        color: #2a5a8a;
+      }
+      .footer-inner {
+        display: flex;
+        gap: 1rem;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.97);
+        color: #032D60;
+        border: 1px solid rgba(0, 161, 224, 0.45);
+        padding: 10px 14px;
+        border-radius: 999px;
+        z-index: 20;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 200ms ease;
+      }
+      .toast.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-6px);
+      }
+    </style>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/three@0.161.0/build/three.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="text/javascript">
+      const { useEffect, useMemo, useRef, Fragment } = React;
+      const h = React.createElement;
+
+      const Icons = {
+        spark: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M12 2l1.2 6.1L19 9.3l-5.8 1.2L12 16l-1.2-5.5L5 9.3l5.8-1.2L12 2Z", stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round" })
+          ),
+        briefcase: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M9 7V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M4 10a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Z", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M4 13h16", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" })
+          ),
+        chart: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M4 19V5", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M4 19h16", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M8 15v-5", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M12 15V7", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M16 15v-3", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" })
+          ),
+        cloud: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1.7A3.5 3.5 0 0 1 17.5 18H7Z", stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round" })
+          ),
+        code: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M9 18 3 12l6-6", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+            h("path", { d: "m15 6 6 6-6 6", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round" })
+          ),
+        db: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("ellipse", { cx: "12", cy: "6", rx: "7", ry: "3", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6", stroke: "currentColor", "stroke-width": "1.7" })
+          ),
+        shield: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M12 3 20 7v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V7l8-4Z", stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round" })
+          ),
+        mail: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M4 6h16v12H4V6Z", stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round" }),
+            h("path", { d: "m4 7 8 6 8-6", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round" })
+          ),
+        // Salesforce cloud logo shape
+        sfCloud: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 52 36", fill: "none", "aria-hidden": "true" },
+            h("path", {
+              d: "M21.5 7.5C23.8 2.9 28.6 0 34 0c7.7 0 14 6.2 14 14 0 .7-.1 1.4-.2 2.1C49.7 17.3 52 20.4 52 24c0 6.6-5.4 12-12 12H10C4.5 36 0 31.5 0 26c0-4.5 3-8.3 7.2-9.6C7.1 15.6 7 14.8 7 14c0-5.5 4-10.1 9.3-11.3-.6 1.5-.9 3.1-.9 4.8 0 2 .5 3.8 1.3 5.4",
+              fill: "currentColor",
+              opacity: "0.9"
+            })
+          ),
+        // Lightning bolt (Apex)
+        lightning: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M13 2L4 14h7l-1 8 9-12h-7l2-8z", fill: "currentColor", "stroke-width": "0" })
+          ),
+        // Trailhead flame (certifications)
+        trailhead: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", {
+              d: "M12 2C12 2 6 8 6 13.5C6 16.8 8.7 19.5 12 19.5C15.3 19.5 18 16.8 18 13.5C18 10.5 15 7.5 15 7.5C15 7.5 14.5 10 12.5 11C12.5 9 11 5.5 12 2Z",
+              fill: "currentColor",
+              "stroke-width": "0"
+            }),
+            h("path", {
+              d: "M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22Z",
+              fill: "currentColor",
+              opacity: "0.7"
+            })
+          ),
+        // Flow / Process arrows (Workflow)
+        flow: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("rect", { x: "2", y: "4", width: "5", height: "5", rx: "1", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("rect", { x: "17", y: "4", width: "5", height: "5", rx: "1", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("rect", { x: "9.5", y: "15", width: "5", height: "5", rx: "1", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M7 6.5h3.5a1 1 0 0 1 1 1V12a1 1 0 0 0 1 1h.5", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M17 6.5h-3.5", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M12 13v2", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" })
+          ),
+        // Upload/Data Loader
+        dataLoader: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("path", { d: "M12 15V3m0 0L8 7m4-4 4 4", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+            h("path", { d: "M3 17v1a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-1", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" })
+          ),
+        // SOQL query/search
+        soql: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("circle", { cx: "10", cy: "10", r: "6.5", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "m20 20-4-4", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M7.5 10h5M10 7.5v5", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
+          ),
+        // API/Integration (two connected nodes)
+        integration: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("circle", { cx: "5", cy: "12", r: "2.5", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("circle", { cx: "19", cy: "12", r: "2.5", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M7.5 12h9", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" }),
+            h("path", { d: "M13 9l2.5 3-2.5 3", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
+          ),
+        // Person/User management
+        user: () =>
+          h(
+            "svg",
+            { className: "icon", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" },
+            h("circle", { cx: "12", cy: "8", r: "4", stroke: "currentColor", "stroke-width": "1.7" }),
+            h("path", { d: "M4 20c0-4 3.6-7 8-7s8 3 8 7", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round" })
+          ),
+        // Salesforce cloud large (hero)
+        sfCloudLarge: () =>
+          h(
+            "svg",
+            { style: { width: "56px", height: "40px" }, viewBox: "0 0 52 36", fill: "none", "aria-hidden": "true" },
+            h("path", {
+              d: "M21.5 7.5C23.8 2.9 28.6 0 34 0c7.7 0 14 6.2 14 14 0 .7-.1 1.4-.2 2.1C49.7 17.3 52 20.4 52 24c0 6.6-5.4 12-12 12H10C4.5 36 0 31.5 0 26c0-4.5 3-8.3 7.2-9.6C7.1 15.6 7 14.8 7 14c0-5.5 4-10.1 9.3-11.3-.6 1.5-.9 3.1-.9 4.8 0 2 .5 3.8 1.3 5.4",
+              fill: "#00A1E0"
+            })
+          )
+      };
+
+      const AuroraBackground = () => {
+        const mountRef = useRef(null);
+        useEffect(() => {
+          const THREE = window.THREE;
+          if (!mountRef.current || !THREE) return;
+          const currentMount = mountRef.current;
+          const scene = new THREE.Scene();
+          const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          const renderer = new THREE.WebGLRenderer({ antialias: true });
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          Object.assign(renderer.domElement.style, {
+            position: "fixed",
+            top: "0",
+            left: "0",
+            zIndex: "0",
+            display: "block"
+          });
+          currentMount.appendChild(renderer.domElement);
+
+          const material = new THREE.ShaderMaterial({
+            uniforms: {
+              iTime: { value: 0 },
+              iResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+            },
+            vertexShader: "void main() { gl_Position = vec4(position, 1.0); }",
+            fragmentShader: `
+              uniform float iTime; uniform vec2 iResolution;
+              #define NUM_OCTAVES 3
+              float rand(vec2 n) { return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453); }
+              float noise(vec2 p){
+                vec2 ip=floor(p);vec2 u=fract(p);
+                u=u*u*(3.0-2.0*u);
+                float res=mix(
+                  mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
+                  mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),
+                  u.y
+                );
+                return res*res;
+              }
+              float fbm(vec2 x) {
+                float v=0.0; float a=0.3;
+                vec2 shift=vec2(100.0);
+                mat2 rot=mat2(cos(0.5),sin(0.5),-sin(0.5),cos(0.50));
+                for(int i=0;i<NUM_OCTAVES;++i){
+                  v+=a*noise(x);
+                  x=rot*x*2.0+shift;
+                  a*=0.4;
+                }
+                return v;
+              }
+              void main() {
+                vec2 p=((gl_FragCoord.xy)-iResolution.xy*0.5)/iResolution.y*mat2(6.,-4.,4.,6.);
+                vec4 o=vec4(0.);
+                float f=2.+fbm(p+vec2(iTime*5.,0.))*.5;
+                for(float i=0.;i++<35.;){
+                  vec2 v=p+cos(i*i+(iTime+p.x*.08)*.025+i*vec2(13.,11.))*3.5;
+                  float tailNoise=fbm(v+vec2(iTime*.5,i))*.3*(1.-(i/35.));
+                  vec4 auroraColors=vec4(
+                    .0+.10*sin(i*.2+iTime*.4),
+                    .42+.38*cos(i*.3+iTime*.5),
+                    .75+.25*sin(i*.4+iTime*.3),
+                    1.
+                  );
+                  vec4 currentContribution=auroraColors*exp(sin(i*i+iTime*.8))/length(max(v,vec2(v.x*f*.015,v.y*1.5)));
+                  float thinnessFactor=smoothstep(0.,1.,i/35.)*.75;
+                  o+=currentContribution*(1.+tailNoise*.9)*thinnessFactor;
+                }
+                o=tanh(pow(o/80.,vec4(1.4)));
+                gl_FragColor=o*2.2;
+              }`
+          });
+
+          const geometry = new THREE.PlaneGeometry(2, 2);
+          const mesh = new THREE.Mesh(geometry, material);
+          scene.add(mesh);
+
+          let animationFrameId;
+          const animate = () => {
+            animationFrameId = requestAnimationFrame(animate);
+            material.uniforms.iTime.value += 0.016;
+            renderer.render(scene, camera);
+          };
+
+          const handleResize = () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            material.uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
+          };
+
+          window.addEventListener("resize", handleResize);
+          animate();
+
+          return () => {
+            cancelAnimationFrame(animationFrameId);
+            window.removeEventListener("resize", handleResize);
+            if (currentMount.contains(renderer.domElement)) currentMount.removeChild(renderer.domElement);
+            renderer.dispose();
+            material.dispose();
+            geometry.dispose();
+          };
+        }, []);
+
+        return React.createElement("div", { ref: mountRef });
+      };
+
+      const defaultData = {
+        logo: { initials: "TJ", name: "Tejeswar Jami" },
+        navLinks: [
+          { label: "Home", href: "#top" },
+          { label: "About", href: "#about" },
+          { label: "Experience", href: "#experience" },
+          { label: "Projects", href: "#projects" },
+          { label: "Skills", href: "#skills" },
+          { label: "Certifications", href: "#certifications" },
+          { label: "Education", href: "#education" },
+          { label: "Contact", href: "#contact" }
+        ],
+        resume: {
+          label: "Download Resume",
+          onClick: () => {
+            window.open("./Tejeswar_Jami_Resume (1).docx", "_blank");
+          }
+        },
+        hero: {
+          titleLine1: "Salesforce Admin &",
+          titleLine2Gradient: "Apex Developer",
+          subtitle:
+            "Building Service Cloud reporting, governance, and automation—plus Apex fundamentals to ship reliable platform improvements."
+        },
+        ctaButtons: {
+          primary: {
+            label: "View Experience",
+            onClick: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
+          },
+          secondary: {
+            label: "Email Me",
+            onClick: () => {
+              window.location.href = "mailto:tejeswarjami691@gmail.com";
+            }
+          }
+        },
+        projects: [
+          {
+            title: "Service Cloud Reporting",
+            icon: "chart",
+            description: "Management-ready dashboards and structured reporting for operational visibility and team performance.",
+            tags: ["Reports", "Dashboards", "Governance"]
+          },
+          {
+            title: "Workflow & Approvals",
+            icon: "flow",
+            description: "Workflow rules, approvals, tasks, and email alerts to streamline routing and production support.",
+            tags: ["Workflow", "Approvals", "Service Cloud"]
+          },
+          {
+            title: "Apex + Integrations",
+            icon: "lightning",
+            description: "Apex Data Loader usage and integration workflows to keep data clean and systems aligned.",
+            tags: ["Apex", "Data Loader", "Integrations"]
+          }
+        ],
+        stats: [
+          { value: "Admin", label: "Salesforce Certified" },
+          { value: "Platform", label: "Developer I" },
+          { value: "Service", label: "Cloud Automation" }
+        ],
+        experience: [
+          {
+            company: "Credit Karma",
+            location: "Oakland, CA",
+            role: "Salesforce Admin",
+            period: "Nov 2024 — Present",
+            bullets: [
+              "Structured reporting to inform management on team performance and business health; maintained dashboards for operational visibility.",
+              "Owned all ongoing Service Cloud workstreams, interfacing with development and IT teams to deliver platform improvements.",
+              "Created and maintained system documentation for fields, processes, and workflows; built governance framework covering profiles, permissions, data mapping, and dashboards.",
+              "Gathered Business and Functional Requirements (BRD, FRD) during JAD sessions, working with stakeholders, developers, Project Managers, and SMEs.",
+              "Implemented web-to-lead functionality, auto-response email templates, and partner portal configuration for deal registration.",
+              "Imported and managed data using Import Wizard and Apex Data Loader; used sandbox for testing before migrating to production.",
+              "Provided production support for login issues, workflows, reports, dashboards, and scheduling processes.",
+              "Optimized Service Cloud to measure impact of new product releases on support call volume."
+            ],
+            tags: ["Service Cloud", "Reports", "Dashboards", "Governance", "Apex Data Loader"]
+          },
+          {
+            company: "Comcast",
+            location: "Bangalore, India",
+            role: "Salesforce Admin",
+            period: "Oct 2021 — Nov 2023",
+            bullets: [
+              "Managed all new user setup and deactivation, including approval processes and ownership transfers for accounts, contacts, and opportunities.",
+              "Performed regular data audits to uncover integrity issues and process improvement opportunities.",
+              "Created Workflow Rules, Approval Processes, Tasks, Email Alerts, Field Updates, and Outbound Messages to manage workflow automation.",
+              "Configured Profiles, Roles, Record-Level and Field-Level security, and sharing settings based on organizational hierarchy.",
+              "Developed custom objects, reports, and analytic snapshots for sales performance and lead generation statistics.",
+              "Performed mass data imports and exports using Apex Data Loader and import tools; created and managed Queues and Workflow tasks.",
+              "Created and maintained custom fields, Picklist values, field dependencies, and Report Folders for different user profiles.",
+              "Provided training to internal users and generated reports for ongoing team access."
+            ],
+            tags: ["Workflow", "Approvals", "Security", "Data Loader", "Custom Objects"]
+          }
+        ],
+        toolbox: [
+          { name: "Salesforce CRM", icon: "sfCloud", desc: "Service Cloud, Sales Cloud, admin configuration & governance." },
+          { name: "Apex Development", icon: "lightning", desc: "Classes, triggers, batch, scheduled jobs, and platform programming." },
+          { name: "SOQL & SOSL", icon: "soql", desc: "Querying Salesforce data with SOQL and full-text search with SOSL." },
+          { name: "Reports & Dashboards", icon: "chart", desc: "Management-ready dashboards and structured operational reporting." },
+          { name: "Workflow & Approvals", icon: "flow", desc: "Automation via workflow rules, approval processes, flow, email alerts." },
+          { name: "REST & SOAP APIs", icon: "integration", desc: "Web service integrations and external system connectivity." },
+          { name: "Data Loader & Workbench", icon: "dataLoader", desc: "Mass data imports, exports, and migration using Apex Data Loader." },
+          { name: "SQL Databases", icon: "db", desc: "Oracle, SQL Server, MySQL — data management and reporting queries." }
+        ],
+        certifications: [
+          { title: "Salesforce Administrator", detail: "Core administration, security, automation, reporting." },
+          { title: "Salesforce Platform Developer I", detail: "Apex fundamentals and platform programming." }
+        ],
+        education: [
+          { degree: "Masters in Information Technology Management", school: "Central Michigan University", gpa: "3.5 GPA" },
+          { degree: "Bachelor of Technology in Computer Science", school: "Gitam University", gpa: "3.6 GPA" }
+        ],
+        contact: {
+          email: "tejeswarjami691@gmail.com",
+          phone: "6144012659",
+          location: "Dublin, Ohio"
+        }
+      };
+
+      const PortfolioPage = (props) => {
+        const {
+          logo = defaultData.logo,
+          navLinks = defaultData.navLinks,
+          resume = defaultData.resume,
+          hero = defaultData.hero,
+          ctaButtons = defaultData.ctaButtons,
+          projects = defaultData.projects,
+          stats = defaultData.stats,
+          experience = defaultData.experience,
+          toolbox = defaultData.toolbox,
+          certifications = defaultData.certifications,
+          education = defaultData.education,
+          contact = defaultData.contact,
+          showAnimatedBackground = true
+        } = props || {};
+
+        const toastEl = document.getElementById("toast");
+        const showToast = (msg) => {
+          if (!toastEl) return;
+          toastEl.textContent = msg;
+          toastEl.classList.add("is-visible");
+          window.clearTimeout(showToast._t);
+          showToast._t = window.setTimeout(() => toastEl.classList.remove("is-visible"), 1600);
+        };
+
+        const onCopyEmail = async () => {
+          try {
+            await navigator.clipboard.writeText(contact.email);
+            showToast("Email copied");
+          } catch (e) {
+            showToast("Copy failed");
+          }
+        };
+
+        return React.createElement(
+          "div",
+          { style: { position: "relative", zIndex: 1, minHeight: "100vh" } },
+          React.createElement(
+            "div",
+            { className: "bg-layer" },
+            React.createElement("div", { className: "bg-dot-grid" }),
+            React.createElement("div", { className: "orb orb-a" }),
+            React.createElement("div", { className: "orb orb-b" }),
+            React.createElement("div", { className: "orb orb-c" })
+          ),
+          showAnimatedBackground && React.createElement(AuroraBackground, null),
+          React.createElement(
+            "div",
+            { style: { position: "relative", padding: "0 1rem" } },
+            h(
+              "div",
+              { id: "top" },
+              h(
+                "div",
+                { className: "nav" },
+                h(
+                  "div",
+                  { className: "container nav-inner" },
+                  h(
+                    "a",
+                    { className: "brand", href: "#top", style: { flexShrink: 0, fontSize: "0.95rem" } },
+                    h("span", { className: "brand-mark" }, h("span", { style: { color: "#00A1E0", display: "flex" } }, Icons.sfCloud())),
+                    h("span", null, logo.name)
+                  ),
+                  h(
+                    "div",
+                    { className: "nav-links" },
+                    navLinks.map((l) => h("a", { key: l.href, href: l.href, className: "nav-link" }, l.label))
+                  ),
+                  h(
+                    "button",
+                    {
+                      id: "themeToggle",
+                      className: "glass-button",
+                      style: { padding: "0.5rem 0.65rem", fontSize: "1.15rem", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "42px", height: "42px", flexShrink: 0 },
+                      title: "Switch theme"
+                    },
+                    h("span", { id: "themeIcon", style: { lineHeight: 1 } }, "☀️")
+                  ),
+                  h(
+                    "button",
+                    { className: "primary-button", style: { padding: "0.6rem 1.1rem", fontSize: "0.88rem", whiteSpace: "nowrap", flexShrink: 0 }, onClick: resume.onClick || null },
+                    resume.label
+                  )
+                )
+              ),
+              h(
+                "section",
+                { className: "section" },
+                h(
+                  "div",
+                  { className: "container", style: { textAlign: "center", paddingTop: "1.3rem" } },
+                  h(
+                    "div",
+                    { className: "float-animation" },
+                    h(
+                      "div",
+                      { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", marginBottom: "1rem" } },
+                      Icons.sfCloudLarge(),
+                      h("span", { style: { fontSize: "0.85rem", color: "#00A1E0", fontWeight: 650, letterSpacing: "0.12em", textTransform: "uppercase" } }, "Salesforce Professional")
+                    ),
+                    h(
+                      "h1",
+                      { style: { fontSize: "clamp(3rem, 7vw, 5rem)", lineHeight: 1.0, fontWeight: 700, margin: 0, letterSpacing: "-0.02em" } },
+                      h("span", { className: "hero-name-wrap" },
+                        h("span", { className: "gradient-name" }, "Tejeswar Jami")
+                      )
+                    ),
+                    h(
+                      "div",
+                      { style: { marginTop: "0.6rem", fontSize: "clamp(1.1rem, 2.5vw, 1.5rem)", fontWeight: 300, color: "#2a5a8a" } },
+                      hero.titleLine1,
+                      " ",
+                      h("span", { className: "gradient-text", style: { fontWeight: 550 } }, hero.titleLine2Gradient)
+                    ),
+                    h("p", { className: "section-subtitle", style: { maxWidth: "56rem", margin: "1rem auto 0" } }, hero.subtitle),
+                    h(
+                      "div",
+                      { className: "badge-row" },
+                      h("span", { className: "tech-badge" }, Icons.sfCloud(), "Salesforce CRM"),
+                      h("span", { className: "tech-badge" }, Icons.lightning(), "Apex"),
+                      h("span", { className: "tech-badge" }, Icons.chart(), "Reports & Dashboards"),
+                      h("span", { className: "tech-badge" }, Icons.flow(), "Workflow Automation"),
+                      h("span", { className: "tech-badge" }, Icons.shield(), "Governance")
+                    )
+                  ),
+                  h(
+                    "div",
+                    { style: { display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", marginTop: "1.6rem" } },
+                    h(
+                      "button",
+                      { className: "primary-button", style: { padding: "0.85rem 1.4rem", minWidth: "170px", fontWeight: 650 }, onClick: ctaButtons.primary.onClick || null },
+                      ctaButtons.primary.label
+                    ),
+                    h(
+                      "button",
+                      {
+                        className: "glass-button",
+                        style: {
+                          padding: "0.85rem 1.4rem", minWidth: "170px", fontWeight: 650,
+                          border: "1.5px solid rgba(0,161,224,0.7)",
+                          color: "#005a8a",
+                          background: "rgba(0,161,224,0.1)"
+                        },
+                        onClick: ctaButtons.secondary.onClick || null
+                      },
+                      ctaButtons.secondary.label
+                    ),
+                    h(
+                      "button",
+                      {
+                        className: "glass-button",
+                        style: {
+                          padding: "0.85rem 1.1rem", fontWeight: 650,
+                          border: "1.5px solid rgba(0,161,224,0.4)",
+                          color: "#2a5a8a",
+                          display: "inline-flex", alignItems: "center"
+                        },
+                        onClick: onCopyEmail
+                      },
+                      Icons.mail(),
+                      h("span", { style: { marginLeft: "0.55rem" } }, "Copy email")
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "about", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "About"),
+                h("p", { className: "section-subtitle" }, "Salesforce Administrator and IT professional focused on Service Cloud, automation, reporting, and clean platform governance."),
+                h(
+                  "div",
+                  { className: "grid grid-2", style: { marginTop: "1.4rem" } },
+                  h(
+                    "div",
+                    { className: "glass-card card" },
+                    h("span", { className: "icon-pill" }, Icons.spark()),
+                    h("h3", { className: "card-title" }, "What I deliver"),
+                    h("p", { className: "card-desc" }, "Dashboards leadership can trust, workflows that reduce friction, and configurations that scale across teams.")
+                  ),
+                  h(
+                    "div",
+                    { className: "glass-card card" },
+                    h("span", { className: "icon-pill" }, Icons.shield()),
+                    h("h3", { className: "card-title" }, "How I work"),
+                    h("p", { className: "card-desc" }, "Governance-first. Clear documentation, safe sandbox testing, careful rollout, and responsive production support.")
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "experience", className: "section experience-section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Experience"),
+                h("p", { className: "section-subtitle" }, "Hands-on ownership across configuration, security, data quality, automation, and reporting."),
+                h(
+                  "div",
+                  { className: "grid", style: { marginTop: "1.4rem" } },
+                  experience.map((job) =>
+                    h(
+                      "div",
+                      { key: job.company + job.period, className: "glass-card card" },
+                      h(
+                        "div",
+                        { style: { display: "flex", gap: "0.9rem", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" } },
+                        h(
+                          "div",
+                          { style: { display: "flex", gap: "0.75rem", alignItems: "center" } },
+                          h("span", { className: "icon-pill" }, Icons.briefcase()),
+                          h(
+                            "div",
+                            null,
+                            h("div", { style: { fontWeight: 750, fontSize: "1.05rem" } }, job.company, " — ", job.role),
+                            h("div", { style: { color: "#2a5a8a", fontSize: "0.9rem", marginTop: "0.25rem" } }, job.location)
+                          )
+                        ),
+                        h("div", { style: { color: "#00A1E0", fontSize: "0.9rem", fontWeight: 650 } }, job.period)
+                      ),
+                      h(
+                        "ul",
+                        { style: { margin: "0.9rem 0 0", paddingLeft: "1.05rem", color: "#2a5a8a", lineHeight: 1.75 } },
+                        job.bullets.map((b) => h("li", { key: b }, b))
+                      ),
+                      h(
+                        "div",
+                        { style: { display: "flex", flexWrap: "wrap", gap: "0.45rem", marginTop: "0.9rem" } },
+                        job.tags.map((t) => h("span", { key: t, className: "skill-badge", style: { padding: "0.25rem 0.55rem", borderRadius: "999px", fontSize: "0.75rem" } }, t))
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "projects", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Projects"),
+                h("p", { className: "section-subtitle" }, "Representative outcomes (swap with real project links anytime)."),
+                h(
+                  "div",
+                  { className: "grid grid-3", style: { marginTop: "1.4rem" } },
+                  projects.map((project) =>
+                    h(
+                      "div",
+                      { key: project.title, className: "glass-card card" },
+                      h("div", { className: "project-image", style: { height: "8.2rem", borderRadius: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem" } },
+                        h("div", { style: { width: "44px", height: "44px", borderRadius: "1rem", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,161,224,0.2)", border: "1px solid rgba(0,161,224,0.4)", color: "#00A1E0" } },
+                          project.icon ? Icons[project.icon]() : Icons.sfCloud()
+                        ),
+                        h("div", { style: { fontWeight: 700, color: "rgba(229,231,235,0.9)", fontSize: "0.85rem" } }, project.title.split(" ")[0])
+                      ),
+                      h("h3", { className: "card-title" }, project.title),
+                      h("p", { className: "card-desc" }, project.description),
+                      h(
+                        "div",
+                        { style: { display: "flex", flexWrap: "wrap", gap: "0.45rem", marginTop: "0.9rem" } },
+                        project.tags.map((tag) => h("span", { key: tag, className: "skill-badge", style: { padding: "0.25rem 0.55rem", borderRadius: "999px", fontSize: "0.75rem" } }, tag))
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "skills", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Skills & Toolbox"),
+                h("p", { className: "section-subtitle" }, "Core tools and platforms I use to configure, automate, integrate, and support Salesforce."),
+                h(
+                  "div",
+                  { className: "grid grid-3", style: { marginTop: "1.4rem" } },
+                  toolbox.map((tool) => {
+                    const Icon = Icons[tool.icon] || Icons.spark;
+                    return h(
+                      "div",
+                      { key: tool.name, className: "glass-card card" },
+                      h("span", { className: "icon-pill" }, Icon()),
+                      h("h3", { className: "card-title" }, tool.name),
+                      h("p", { className: "card-desc" }, tool.desc || "Practical, production-focused experience.")
+                    );
+                  })
+                ),
+                h(
+                  "div",
+                  { style: { marginTop: "1.8rem" } },
+                  h("div", { className: "divider" }),
+                  h(
+                    "div",
+                    {
+                      style: {
+                        display: "flex",
+                        flexWrap: "wrap",
+                        justifyContent: "center",
+                        gap: "2.4rem",
+                        textAlign: "center",
+                        padding: "0.5rem 0"
+                      }
+                    },
+                    stats.map((s) =>
+                      h(
+                        "div",
+                        { key: s.label },
+                        h("div", { style: { fontSize: "2rem", fontWeight: 300, color: "#00A1E0" } }, s.value),
+                        h("div", { style: { fontSize: "0.85rem", color: "#2a5a8a" } }, s.label)
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "certifications", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Certifications"),
+                h("p", { className: "section-subtitle" }, "Credentials that support confident Salesforce delivery."),
+                h(
+                  "div",
+                  { className: "grid grid-2", style: { marginTop: "1.4rem" } },
+                  certifications.map((c) =>
+                    h(
+                      "div",
+                      { key: c.title, className: "cert-card card" },
+                      h(
+                        "div",
+                        { style: { display: "flex", alignItems: "center", gap: "0.75rem" } },
+                        h("span", { className: "icon-pill-orange" }, Icons.trailhead()),
+                        h(
+                          "div",
+                          null,
+                          h("div", { style: { fontSize: "0.72rem", color: "#FF7A00", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.2rem" } }, "Salesforce Certified"),
+                          h("h3", { className: "card-title", style: { margin: 0 } }, c.title)
+                        )
+                      ),
+                      h("p", { className: "card-desc", style: { marginTop: "0.75rem" } }, c.detail)
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "education", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Education"),
+                h("p", { className: "section-subtitle" }, "Academic background in technology and management."),
+                h(
+                  "div",
+                  { className: "grid grid-2", style: { marginTop: "1.4rem" } },
+                  education.map((edu) =>
+                    h(
+                      "div",
+                      { key: edu.degree, className: "glass-card card" },
+                      h(
+                        "div",
+                        { style: { display: "flex", alignItems: "center", gap: "0.75rem" } },
+                        h("span", { className: "icon-pill" }, Icons.user()),
+                        h(
+                          "div",
+                          null,
+                          h("div", { style: { fontSize: "0.72rem", color: "#00A1E0", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.2rem" } }, edu.school),
+                          h("h3", { className: "card-title", style: { margin: 0 } }, edu.degree)
+                        )
+                      ),
+                      h("p", { className: "card-desc", style: { marginTop: "0.75rem", color: "#005a8a", fontWeight: 650 } }, edu.gpa)
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "section",
+              { id: "contact", className: "section" },
+              h(
+                "div",
+                { className: "container" },
+                h("h2", { className: "section-title" }, "Contact"),
+                h("p", { className: "section-subtitle" }, "Let’s talk about Service Cloud automation, reporting, and governance."),
+                h(
+                  "div",
+                  { className: "grid grid-2", style: { marginTop: "1.4rem" } },
+                  h(
+                    "div",
+                    { className: "glass-card card" },
+                    h("span", { className: "icon-pill" }, Icons.mail()),
+                    h("h3", { className: "card-title" }, "Direct"),
+                    h("p", { className: "card-desc" }, "Email: ", h("a", { href: `mailto:${contact.email}`, style: { color: "#032D60", fontWeight: 650 } }, contact.email)),
+                    h("p", { className: "card-desc", style: { marginTop: "0.4rem" } }, "Mobile: ", h("a", { href: `tel:${contact.phone}`, style: { color: "#032D60", fontWeight: 650 } }, contact.phone)),
+                    h("p", { className: "card-desc", style: { marginTop: "0.4rem" } }, "Location: ", h("span", { style: { color: "#032D60", fontWeight: 650 } }, contact.location)),
+                    h(
+                      "div",
+                      { style: { display: "flex", gap: "0.8rem", flexWrap: "wrap", marginTop: "1.1rem" } },
+                      h(
+                        "button",
+                        { className: "primary-button", style: { padding: "0.75rem 1.1rem", fontWeight: 750 }, onClick: () => (window.location.href = `mailto:${contact.email}`) },
+                        "Send email"
+                      ),
+                      h(
+                        "button",
+                        { className: "glass-button", style: { padding: "0.75rem 1.1rem", fontWeight: 750 }, onClick: onCopyEmail },
+                        "Copy email"
+                      ),
+                      h(
+                        "button",
+                        { className: "glass-button", style: { padding: "0.75rem 1.1rem", fontWeight: 750 }, onClick: resume.onClick || null },
+                        "Open resume"
+                      )
+                    )
+                  ),
+                  h(
+                    "div",
+                    { className: "glass-card card" },
+                    h("span", { className: "icon-pill" }, Icons.briefcase()),
+                    h("h3", { className: "card-title" }, "Open to Opportunities"),
+                    h(
+                      "p",
+                      { className: "card-desc" },
+                      "Looking for Salesforce Admin and Developer roles where I can contribute to Service Cloud automation, governance, and reporting. Open to full-time and contract positions."
+                    ),
+                    h(
+                      "div",
+                      { className: "badge-row", style: { justifyContent: "flex-start" } },
+                      h("span", { className: "tech-badge" }, Icons.cloud(), "Salesforce"),
+                      h("span", { className: "tech-badge" }, Icons.code(), "Apex"),
+                      h("span", { className: "tech-badge" }, Icons.chart(), "Service Cloud"),
+                      h("span", { className: "tech-badge" }, Icons.shield(), "Governance")
+                    )
+                  )
+                )
+              )
+            ),
+
+            h(
+              "footer",
+              { className: "footer" },
+              h(
+                "div",
+                { className: "container footer-inner" },
+                h("div", null, h("div", { style: { fontWeight: 750, color: "#032D60", display: "flex", alignItems: "center", gap: "0.5rem" } }, Icons.sfCloud(), logo.name), h("div", { style: { color: "#2a5a8a", marginTop: "0.25rem" } }, "Salesforce Admin & Apex Developer")),
+                h("div", null, h("a", { href: "#top", className: "nav-link" }, "Back to top"))
+              )
+            )
+          )
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(PortfolioPage, { showAnimatedBackground: true }));
+    </script>
+    <script src="./script.js"></script>
+  </body>
+</html>
+
